@@ -1,9 +1,9 @@
-// Tablas aca_* de la base compartida con el Portal de Gerencia (misma base de Supabase).
+// Tablas nx_* de la base compartida con el Portal de Gerencia (misma base de Supabase).
 export type EstadoCurso = "borrador" | "revision" | "publicado" | "archivado";
 export type Nivel = "basico" | "intermedio" | "avanzado";
 export type TipoLeccion = "video" | "lectura" | "reto";
 
-/** Ficha del estudiante (aca_estudiantes). */
+/** Ficha del estudiante (nx_estudiantes). */
 export type Estudiante = {
   id: string;
   email: string;
@@ -52,4 +52,4 @@ export type Estado = { error?: string; ok?: string };
 export const SELECT_CURSO =
   "id, slug, titulo, resumen, descripcion, tema, nivel, duracion_texto, portada_path, estado, destacado, creado_en";
 export const SELECT_LECCION = "id, modulo_id, curso_id, titulo, tipo, duracion_min, vista_previa, orden";
-export const SELECT_TEMARIO = `${SELECT_CURSO}, modulos:aca_modulos(id, curso_id, titulo, orden, lecciones:aca_lecciones(${SELECT_LECCION}))`;
+export const SELECT_TEMARIO = `${SELECT_CURSO}, modulos:nx_modulos(id, curso_id, titulo, orden, lecciones:nx_lecciones(${SELECT_LECCION}))`;

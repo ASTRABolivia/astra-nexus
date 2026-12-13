@@ -10,14 +10,15 @@ export async function Encabezado() {
   return (
     <header className="bg-noche px-4 sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-        <Link href="/" aria-label="ASTRA Academy, inicio">
+        <Link href="/" aria-label="ASTRA Nexus, inicio">
           <Marca claro />
         </Link>
         <nav aria-label="Principal" className="order-3 flex w-full flex-wrap gap-1 sm:order-none sm:w-auto">
           <Link href="/#cursos" className={enlace}>Cursos</Link>
+          <Link href="/inscripcion" className={enlace}>Inscripciones</Link>
           {user && <Link href="/mi-aprendizaje" className={enlace}>Mi aprendizaje</Link>}
-          {/* El equipo de Academy gestiona los cursos desde el Portal de Gerencia. */}
-          {equipo?.academy && <a href={`${urlGerencia()}/academy`} className={enlace}>Gestionar cursos ↗</a>}
+          {/* El área Academy gestiona los cursos de Nexus desde el portal interno (pestaña Nexus). */}
+          {equipo?.gestiona && <a href={`${urlGerencia()}/nexus`} className={enlace}>Gestionar cursos ↗</a>}
         </nav>
         {user ? (
           <div className="flex items-center gap-2">
@@ -27,7 +28,7 @@ export async function Encabezado() {
               </span>
               <span className="hidden sm:inline">{corto}</span>
             </Link>
-            <form action="/academy/salir" method="post">
+            <form action="/nexus/salir" method="post">
               <button className="rounded-full px-3 py-2 text-xs text-claro ring-1 ring-white/20 hover:text-white">Salir</button>
             </form>
           </div>

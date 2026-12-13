@@ -14,7 +14,16 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const datos = await obtenerCursoPorSlug((await params).slug);
-  return datos ? { title: datos.curso.titulo, description: datos.curso.resumen } : {};
+  if (!datos) return {};
+  const { curso } = datos;
+  return {
+    title: curso.titulo,
+    description: curso.resumen,
+    alternates: { canonical: `cursos/${curso.slug}` },
+    openGraph: { title: curso.titulo, description: curso.resumen, url: `cursos/${curso.slug}` },
+    // Solo se indexan los cursos publicados.
+    robots: { index: curso.estado === "publicado", follow: true },
+  };
 }
 
 export default async function PaginaCurso({ params }: Props) {

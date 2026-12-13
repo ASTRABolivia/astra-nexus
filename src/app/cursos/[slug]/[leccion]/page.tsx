@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, leccion } = await params;
   const datos = await obtenerCursoPorSlug(slug);
   const l = datos && leccionesEnOrden(datos.curso).find((x) => x.id === leccion);
-  return l ? { title: `${l.titulo} · ${datos.curso.titulo}` } : {};
+  return l ? { title: `${l.titulo} · ${datos.curso.titulo}`, robots: { index: false } } : { robots: { index: false } };
 }
 
 export default async function Aula({ params }: Props) {
@@ -44,13 +44,13 @@ export default async function Aula({ params }: Props) {
   // Materiales: los archivos se abren con un enlace temporal (1 hora) que solo obtiene quien está inscrito.
   // Texto y video: la base solo los entrega a inscritos (o a todos, si es vista previa).
   const [{ data: contenido }, { data: recursosDatos }] = await Promise.all([
-    supabase.from("aca_lecciones_contenido").select("texto, youtube_url").eq("leccion_id", leccion.id).maybeSingle(),
-    supabase.from("aca_recursos").select("id, leccion_id, nombre, archivo_path, enlace").eq("leccion_id", leccion.id).order("creado_en"),
+    supabase.from("nx_lecciones_contenido").select("texto, youtube_url").eq("leccion_id", leccion.id).maybeSingle(),
+    supabase.from("nx_recursos").select("id, leccion_id, nombre, archivo_path, enlace").eq("leccion_id", leccion.id).order("creado_en"),
   ]);
   const recursos = await Promise.all(
     ((recursosDatos ?? []) as Recurso[]).map(async (r) => {
       if (r.enlace) return { ...r, url: r.enlace };
-      const { data } = await supabase.storage.from("academy-materiales").createSignedUrl(r.archivo_path!, 3600);
+      const { data } = await supabase.storage.from("nexus-materiales").createSignedUrl(r.archivo_path!, 3600);
       return { ...r, url: data?.signedUrl ?? null };
     }),
   );

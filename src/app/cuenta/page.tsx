@@ -5,7 +5,7 @@ import { Tarjeta, Titulo, campo, etiqueta } from "@/components/ui";
 import { guardarDatos } from "@/lib/acciones/cuenta";
 import { exigirSesion } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Mi cuenta" };
+export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false } };
 
 export default async function Cuenta() {
   const { user, estudiante, nombre } = await exigirSesion("/cuenta");

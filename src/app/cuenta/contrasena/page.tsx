@@ -5,7 +5,7 @@ import { Tarjeta, Titulo, campo, etiqueta } from "@/components/ui";
 import { cambiarClave } from "@/lib/acciones/cuenta";
 import { exigirSesion } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Cambiar contraseña" };
+export const metadata: Metadata = { title: "Cambiar contraseña", robots: { index: false } };
 
 export default async function CambiarContrasena() {
   await exigirSesion("/cuenta/contrasena");

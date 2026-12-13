@@ -24,7 +24,7 @@ export async function entrar(_: Estado, fd: FormData): Promise<Estado> {
 /**
  * Registro de estudiantes. La cuenta la crea el servidor (no el navegador): así en Supabase puede seguir
  * desactivado "Allow new users to sign up" y nadie crea cuentas del equipo por su cuenta.
- * Sin "portal: gerencia" en los datos, la base crea la ficha de estudiante (aca_estudiantes) y no un perfil del equipo.
+ * Sin "portal: gerencia" en los datos, la base crea la ficha de estudiante (nx_estudiantes) y no un perfil del equipo.
  */
 export async function registrarse(_: Estado, fd: FormData): Promise<Estado> {
   const nombre = texto(fd, "nombre", 120);
@@ -46,7 +46,7 @@ export async function registrarse(_: Estado, fd: FormData): Promise<Estado> {
     return { error: "No se pudo crear la cuenta. Intenta de nuevo en unos minutos." };
   }
   if (ciudad || fd.get("novedades") === "on") {
-    await admin.from("aca_estudiantes").update({ ciudad: ciudad || null, acepta_novedades: fd.get("novedades") === "on" }).eq("id", data.user.id);
+    await admin.from("nx_estudiantes").update({ ciudad: ciudad || null, acepta_novedades: fd.get("novedades") === "on" }).eq("id", data.user.id);
   }
 
   const supabase = await crearCliente();
@@ -67,9 +67,9 @@ export async function recuperarClave(_: Estado, fd: FormData): Promise<Estado> {
   const enlace = `${urlSitio()}/auth/confirmar?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery&siguiente=${encodeURIComponent("/cuenta/contrasena")}`;
   const enviado = await enviarCorreo({
     para: email,
-    asunto: "Crea tu nueva contraseña de ASTRA Academy",
+    asunto: "Crea tu nueva contraseña de ASTRA Nexus",
     nombre: (data.user?.user_metadata?.nombre as string | undefined) ?? "",
-    parrafos: ["Pediste crear una contraseña nueva para tu cuenta de ASTRA Academy.", "Pulsa el botón y escribe la contraseña que quieras usar."],
+    parrafos: ["Pediste crear una contraseña nueva para tu cuenta de ASTRA Nexus.", "Pulsa el botón y escribe la contraseña que quieras usar."],
     boton: { texto: "Crear mi contraseña nueva", url: enlace },
     nota: "El enlace sirve una sola vez y vence en una hora. Si no lo pediste, ignora este correo: tu contraseña sigue igual.",
   });
@@ -105,7 +105,7 @@ export async function guardarDatos(_: Estado, fd: FormData): Promise<Estado> {
     institucion: texto(fd, "institucion", 120) || null,
     acepta_novedades: fd.get("novedades") === "on",
   };
-  const { error } = await supabase.from("aca_estudiantes").upsert(fila, { onConflict: "id" });
+  const { error } = await supabase.from("nx_estudiantes").upsert(fila, { onConflict: "id" });
   if (error) return { error: "No se pudo guardar." };
   return { ok: "Guardado. Así aparecerá tu nombre en tus certificados." };
 }

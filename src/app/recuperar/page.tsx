@@ -5,7 +5,7 @@ import { PantallaCuenta } from "@/components/pantalla-cuenta";
 import { campo, etiqueta } from "@/components/ui";
 import { recuperarClave } from "@/lib/acciones/cuenta";
 
-export const metadata: Metadata = { title: "Recuperar contraseña" };
+export const metadata: Metadata = { title: "Recuperar contraseña", robots: { index: false } };
 
 export default function Recuperar() {
   return (

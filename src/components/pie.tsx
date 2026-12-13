@@ -10,7 +10,7 @@ export function Pie() {
           <Image src={logo} alt="" className="size-11" />
           <div>
             <p className="titulo-astra text-sm !text-white">ASTRA Bolivia</p>
-            <p className="mt-1.5 text-xs text-dorado">Academy · Divulgación científica</p>
+            <p className="mt-1.5 text-xs text-dorado">Nexus · Cursos de ciencia del espacio</p>
           </div>
         </div>
         <nav aria-label="Pie de página" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">

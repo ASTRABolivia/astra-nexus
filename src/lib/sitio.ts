@@ -1,10 +1,10 @@
-/** Dirección pública de Academy, sin "/" final. Se usa en los enlaces de los correos. */
+/** Dirección pública de Nexus, sin "/" final. Se usa en los enlaces de los correos. */
 export function urlSitio() {
-  const porDefecto = process.env.NODE_ENV === "development" ? "http://localhost:3001/academy" : "https://astrabolivia.org/academy";
+  const porDefecto = process.env.NODE_ENV === "development" ? "http://localhost:3001/nexus" : "https://astrabolivia.org/nexus";
   return (process.env.URL_SITIO ?? porDefecto).replace(/\/$/, "");
 }
 
-/** Portal del equipo (gestión de cursos en su pestaña Academy). */
+/** Portal del equipo (gestión de cursos en su pestaña Nexus). */
 export function urlGerencia() {
   const porDefecto = process.env.NODE_ENV === "development" ? "http://localhost:3000/gerencia" : "https://astrabolivia.org/gerencia";
   return (process.env.URL_GERENCIA ?? porDefecto).replace(/\/$/, "");

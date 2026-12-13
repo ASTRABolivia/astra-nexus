@@ -1,7 +1,7 @@
 import Image from "next/image";
 import logo from "../../public/logo-astra.png";
 
-/** Logo de ASTRA con la etiqueta "Academy" (como "Gerencia" en el portal). */
+/** Logo de ASTRA con la etiqueta "Nexus". */
 export function Marca({ claro = false }: { claro?: boolean }) {
   return (
     <div className="flex items-center gap-3">
@@ -13,7 +13,7 @@ export function Marca({ claro = false }: { claro?: boolean }) {
             claro ? "bg-white text-noche" : "bg-noche text-dorado"
           }`}
         >
-          Academy
+          Nexus
         </span>
       </div>
     </div>

@@ -18,7 +18,7 @@ export const leccionesEnOrden = (c: { modulos: Modulo[] }): Leccion[] => c.modul
  */
 export async function obtenerCursoPorSlug(slug: string) {
   const { supabase, user } = await obtenerSesion();
-  const { data } = await supabase.from("aca_cursos").select(SELECT_TEMARIO).eq("slug", slug).maybeSingle();
+  const { data } = await supabase.from("nx_cursos").select(SELECT_TEMARIO).eq("slug", slug).maybeSingle();
   if (!data) return null;
   const curso = ordenarTemario(data as unknown as CursoConTemario);
 
@@ -27,9 +27,9 @@ export async function obtenerCursoPorSlug(slug: string) {
   const hechas = new Set<string>();
   if (user) {
     const [{ data: ins }, { data: prog }, { data: g }] = await Promise.all([
-      supabase.from("aca_inscripciones").select("curso_id").eq("curso_id", curso.id).eq("estudiante_id", user.id).maybeSingle(),
-      supabase.from("aca_progreso").select("leccion_id").eq("curso_id", curso.id).eq("estudiante_id", user.id).not("completada_en", "is", null),
-      supabase.rpc("aca_gestiona_curso", { c: curso.id }),
+      supabase.from("nx_inscripciones").select("curso_id").eq("curso_id", curso.id).eq("estudiante_id", user.id).maybeSingle(),
+      supabase.from("nx_progreso").select("leccion_id").eq("curso_id", curso.id).eq("estudiante_id", user.id).not("completada_en", "is", null),
+      supabase.rpc("nx_gestiona_curso", { c: curso.id }),
     ]);
     inscrito = !!ins;
     gestiona = g === true;
@@ -40,8 +40,8 @@ export async function obtenerCursoPorSlug(slug: string) {
   return { curso, inscrito, gestiona, hechas, total, avance };
 }
 
-/** URL pública de una portada (bucket academy-portadas). */
+/** URL pública de una portada (bucket nexus-portadas). */
 export function urlPortada(path: string | null) {
   if (!path) return null;
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/academy-portadas/${path}`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/nexus-portadas/${path}`;
 }

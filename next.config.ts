@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Dominios desde los que se abre la plataforma (astrabolivia.org la muestra en /academy).
+// Dominios desde los que se abre la plataforma (astrabolivia.org la muestra en /nexus).
 const dominios = (process.env.DOMINIOS_PERMITIDOS ?? "astrabolivia.org,www.astrabolivia.org")
   .split(",")
   .map((d) => d.trim())
@@ -10,8 +10,8 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const hostSupabase = url ? new URL(url).hostname : "*.supabase.co";
 
 const nextConfig: NextConfig = {
-  // La plataforma vive en astrabolivia.org/academy (el portal de gerencia la muestra con un rewrite).
-  basePath: "/academy",
+  // La plataforma vive en astrabolivia.org/nexus (el portal de gerencia la muestra con un rewrite).
+  basePath: "/nexus",
   images: {
     remotePatterns: [{ protocol: "https", hostname: hostSupabase, pathname: "/storage/v1/object/public/**" }],
   },
