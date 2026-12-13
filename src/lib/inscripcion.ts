@@ -20,13 +20,14 @@ export type GrupoAbierto = {
 /** Grupos presenciales abiertos, para elegir programa y horario. Los lee el servidor (la tabla no es pública). */
 export async function gruposAbiertos(): Promise<GrupoAbierto[]> {
   const admin = crearClienteAdmin();
-  const { data } = await admin
+  const { data, error } = await admin
     .from("ac_grupos")
     .select("id, programa, colegio, nivel, nombre, sede, dias, horario, edad_min, edad_max, inicio")
     .eq("abierto", true)
     .order("colegio")
     .order("programa")
     .order("inicio", { ascending: true, nullsFirst: false });
+  if (error) console.error("[inscripcion] No se pudieron leer los grupos abiertos:", error.message);
   return (data ?? []) as GrupoAbierto[];
 }
 

@@ -29,7 +29,12 @@ export async function crearCliente() {
  * Solo para crear cuentas de estudiante y enlaces de recuperación: nunca para leer datos de otras personas.
  */
 export function crearClienteAdmin() {
-  const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const clave = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!clave) throw new Error("Falta SUPABASE_SERVICE_ROLE_KEY en las variables de entorno.");
+  // Una clave con caracteres raros (p. ej. se copió el valor oculto "••••") hace fallar cada consulta,
+  // y la librería reintenta varias veces antes de rendirse: la página tarda ~8 s y no trae datos.
+  if (/[^\x21-\x7e]/.test(clave)) {
+    console.error(`[supabase] SUPABASE_SERVICE_ROLE_KEY tiene caracteres inválidos (largo ${clave.length}). Vuelve a copiarla desde Supabase → Project Settings → API Keys.`);
+  }
   return createClient(url, clave, { auth: { persistSession: false, autoRefreshToken: false } });
 }
