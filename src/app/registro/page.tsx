@@ -14,7 +14,7 @@ export default async function Registro({ searchParams }: { searchParams: Promise
     <PantallaCuenta
       titulo="Crea tu cuenta"
       subtitulo="Gratis, para guardar tu avance en los cursos"
-      pie={<>¿Ya tienes cuenta? <Link href={`/entrar?volver=${encodeURIComponent(destino)}`} className="font-semibold text-dorado hover:underline">Entra aquí</Link></>}
+      pie={<>¿Ya tienes cuenta? <Link href={`/entrar?volver=${encodeURIComponent(destino)}`} className="font-semibold text-verde hover:underline">Entra aquí</Link></>}
     >
       <Formulario accion={registrarse} className="flex flex-col gap-4">
         <input type="hidden" name="volver" value={destino} />

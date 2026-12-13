@@ -7,16 +7,18 @@
 @theme {
   --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-noche: #000422; /* azul noche: cabecera, botones, títulos */
-  --color-noche-suave: #141a45; /* hover sobre azul noche */
-  --color-rojo: #b5403a; /* subtítulos y acentos */
-  --color-dorado: #f6d18b; /* texto dorado sobre azul noche */
-  --color-tinta: #000422; /* texto principal */
-  --color-gris: #5d6178; /* texto secundario */
-  --color-linea: #e4e6ee; /* bordes suaves */
-  --color-fondo: #f6f7fb; /* fondo de la página */
-  --color-arl: #c53f2f; /* ARL Investigación */
-  --color-claro: #c9cce0; /* texto secundario sobre azul noche */
+  /* Colores del isotipo de ASTRA Academy */
+  --color-noche: #0c1225; /* azul noche del isotipo: títulos, botones, fondos oscuros */
+  --color-noche-suave: #1b2440; /* hover sobre azul noche */
+  --color-verde: #44ae97; /* verde del planeta: acentos */
+  --color-verde-oscuro: #2f8a76; /* verde sobre fondos claros (texto) */
+  --color-rojo: #b8141f; /* rojo de la estrella y el libro */
+  --color-cielo: #e8f5fa; /* celeste muy claro de fondo */
+  --color-tinta: #0c1225; /* texto principal */
+  --color-gris: #566074; /* texto secundario */
+  --color-linea: #dfe7ee; /* bordes suaves */
+  --color-fondo: #f4f8fb; /* fondo de la página */
+  --color-claro: #c5cce0; /* texto secundario sobre azul noche */
 }
 
 body {
@@ -33,6 +35,6 @@ body {
 }
 
 ::selection {
-  background: var(--color-dorado);
+  background: var(--color-verde);
   color: var(--color-noche);
 }

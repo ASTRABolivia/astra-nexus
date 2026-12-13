@@ -53,7 +53,7 @@ export default async function PaginaCurso({ params }: Props) {
             {curso.estado === "archivado" && (
               <span className="mb-4 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white">Curso archivado: ya no recibe inscripciones</span>
             )}
-            <p className="text-sm font-semibold tracking-wide text-dorado uppercase">{tema(curso.tema).nombre}</p>
+            <p className="text-sm font-semibold tracking-wide text-verde uppercase">{tema(curso.tema).nombre}</p>
             <h1 className="titulo-astra mt-3 text-3xl !text-white sm:text-5xl">{curso.titulo}</h1>
             {curso.resumen && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-claro">{curso.resumen}</p>}
             <div className="mt-6 flex flex-wrap gap-2 text-sm text-white">
@@ -101,7 +101,7 @@ export default async function PaginaCurso({ params }: Props) {
             {curso.modulos.map((m, i) => (
               <li key={m.id} className="overflow-hidden rounded-2xl bg-white ring-1 ring-linea">
                 <p className="bg-noche px-5 py-3 text-sm font-semibold text-white">
-                  <span className="text-dorado">Módulo {i + 1} · </span>{m.titulo}
+                  <span className="text-verde">Módulo {i + 1} · </span>{m.titulo}
                 </p>
                 <ul className="divide-y divide-linea">
                   {m.lecciones.map((l) => {
@@ -110,7 +110,7 @@ export default async function PaginaCurso({ params }: Props) {
                       <>
                         <span
                           className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                            hecha ? "bg-noche text-dorado" : "ring-2 ring-linea"
+                            hecha ? "bg-noche text-verde" : "ring-2 ring-linea"
                           }`}
                           aria-label={hecha ? "Completada" : undefined}
                         >

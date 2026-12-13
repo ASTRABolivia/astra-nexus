@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 
-// Mapa del sitio para Google: la portada y cada curso publicado (astrabolivia.org/nexus/sitemap.xml).
-const sitio = (process.env.URL_SITIO ?? "https://astrabolivia.org/nexus").replace(/\/$/, "");
+// Mapa del sitio para Google: la portada y cada curso publicado (astrabolivia.org/academy/sitemap.xml).
+const sitio = (process.env.URL_SITIO ?? "https://astrabolivia.org/academy").replace(/\/$/, "");
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

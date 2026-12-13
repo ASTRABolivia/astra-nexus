@@ -15,7 +15,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
     <PantallaCuenta
       titulo="Entrar"
       subtitulo="Sigue aprendiendo donde lo dejaste"
-      pie={<>¿Primera vez? <Link href={`/registro?volver=${encodeURIComponent(destino)}`} className="font-semibold text-dorado hover:underline">Crea tu cuenta gratis</Link></>}
+      pie={<>¿Primera vez? <Link href={`/registro?volver=${encodeURIComponent(destino)}`} className="font-semibold text-verde hover:underline">Crea tu cuenta gratis</Link></>}
     >
       {enlace === "vencido" && (
         <p role="alert" className="mb-5 rounded-xl bg-[#f7e3e1] px-3.5 py-2.5 text-sm text-[#8a2a24]">

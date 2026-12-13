@@ -2,32 +2,42 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { inscribir, type EstadoInscripcion } from "@/lib/acciones/inscripcion";
+import { COMO_NOS_CONOCIO, CURSOS, NIVELES, OTRO_COLEGIO, PARENTESCOS, nivelDeCurso } from "@/lib/inscripcion-opciones";
 import { Mensaje } from "./formulario";
 import { campo, etiqueta } from "./ui";
 
-export type OpcionGrupo = { id: string; programa: string; texto: string };
+/** Grupo presencial abierto, tal como lo ve el formulario. */
+export type OpcionGrupo = { id: string; colegio: string; nivel: string | null; texto: string };
 
 const seccion = "rounded-3xl bg-white p-6 ring-1 ring-linea sm:p-8";
 const tituloSeccion = "text-lg font-bold text-noche";
-const opcional = <span className="font-normal text-gris">(opcional)</span>;
 
 /**
- * Formulario único de inscripción: presencial (Academy) o virtual (Nexus).
- * No usa <form action>: así, si algo falla, lo escrito no se borra.
+ * Formulario único de inscripción: presencial (en los colegios donde ya trabajamos) o virtual (cursos en línea).
+ * Todos los datos son obligatorios. No usa <form action>: así, si algo falla, lo escrito no se borra.
  */
 export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { grupos: OpcionGrupo[]; conSesion: boolean; correoSesion: string }) {
   const [estado, despachar] = useActionState<EstadoInscripcion, FormData>(inscribir, {});
   const [enviando, iniciar] = useTransition();
   const [modalidad, setModalidad] = useState<"" | "presencial" | "virtual">("");
   const [quien, setQuien] = useState<"hijo" | "yo">("hijo");
-  const programas = [...new Set(grupos.map((g) => g.programa))];
-  const [programa, setPrograma] = useState(programas.length === 1 ? programas[0] : "");
-  const horarios = grupos.filter((g) => g.programa === programa);
-  const adulto = quien === "yo";
+  const [colegio, setColegio] = useState("");
+  const [curso, setCurso] = useState("");
+
+  // Lo presencial es solo para estudiantes de colegio: "yo (adulto)" queda para los cursos virtuales.
+  const adulto = modalidad === "virtual" && quien === "yo";
+  const colegios = [...new Set(grupos.map((g) => g.colegio).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const nivel = nivelDeCurso(curso);
+  const horarios = grupos.filter((g) => g.colegio === colegio && (!g.nivel || g.nivel === nivel));
+  const otroColegio = colegio === OTRO_COLEGIO;
 
   const tarjeta = (activa: boolean) =>
     `flex cursor-pointer flex-col gap-1 rounded-2xl p-5 text-left ring-2 transition ${
-      activa ? "bg-noche text-white ring-noche" : "bg-white text-noche ring-linea hover:ring-noche"
+      activa ? "bg-noche text-white ring-noche" : "bg-white text-noche ring-linea hover:ring-verde"
+    }`;
+  const chip = (activa: boolean) =>
+    `inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${
+      activa ? "bg-noche text-white ring-noche" : "bg-white text-noche ring-linea hover:ring-verde"
     }`;
 
   return (
@@ -50,14 +60,14 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
             <input type="radio" name="modalidad" value="presencial" required className="sr-only" onChange={() => setModalidad("presencial")} />
             <span className="text-base font-bold">Clases presenciales</span>
             <span className={`text-sm ${modalidad === "presencial" ? "text-claro" : "text-gris"}`}>
-              Talleres y cursos de ASTRA Academy en nuestras sedes, con mentores del equipo.
+              En tu colegio, con los mentores de ASTRA Academy.
             </span>
           </label>
           <label className={tarjeta(modalidad === "virtual")}>
             <input type="radio" name="modalidad" value="virtual" required className="sr-only" onChange={() => setModalidad("virtual")} />
             <span className="text-base font-bold">Cursos virtuales</span>
             <span className={`text-sm ${modalidad === "virtual" ? "text-claro" : "text-gris"}`}>
-              Cursos en línea de Nexus, a tu ritmo y gratis por ahora.
+              Cursos en línea de ASTRA Academy, a tu ritmo y gratis por ahora.
             </span>
           </label>
         </div>
@@ -67,25 +77,23 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
         <>
           <fieldset className={seccion}>
             <legend className="sr-only">Estudiante</legend>
-            <p className={tituloSeccion}>2. ¿Quién va a estudiar?</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {(
-                [
-                  ["hijo", "Mi hija, hijo o alguien a mi cargo"],
-                  ["yo", "Yo (soy mayor de 18 años)"],
-                ] as const
-              ).map(([valor, texto]) => (
-                <label
-                  key={valor}
-                  className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${
-                    quien === valor ? "bg-noche text-dorado ring-noche" : "bg-white text-noche ring-linea hover:ring-noche"
-                  }`}
-                >
-                  <input type="radio" name="quien" value={valor} checked={quien === valor} onChange={() => setQuien(valor)} className="sr-only" />
-                  {texto}
-                </label>
-              ))}
-            </div>
+            <p className={tituloSeccion}>2. Datos del estudiante</p>
+            {modalidad === "virtual" && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(
+                  [
+                    ["hijo", "Inscribo a mi hija, hijo o alguien a mi cargo"],
+                    ["yo", "Me inscribo yo (mayor de 18 años)"],
+                  ] as const
+                ).map(([valor, texto]) => (
+                  <label key={valor} className={chip(quien === valor)}>
+                    <input type="radio" name="quien" value={valor} checked={quien === valor} onChange={() => setQuien(valor)} className="sr-only" />
+                    {texto}
+                  </label>
+                ))}
+              </div>
+            )}
+            {!adulto && <input type="hidden" name="quien" value="hijo" />}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className={etiqueta}>
                 Nombres
@@ -96,28 +104,68 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
                 <input name="est_apellidos" required maxLength={80} autoComplete={adulto ? "family-name" : "off"} className={campo} />
               </label>
               <label className={etiqueta}>
-                Fecha de nacimiento {modalidad === "virtual" && opcional}
-                <input name="est_fecha_nacimiento" type="date" required={modalidad === "presencial"} className={campo} />
+                Fecha de nacimiento
+                <input name="est_fecha_nacimiento" type="date" required className={campo} />
               </label>
               <label className={etiqueta}>
                 Ciudad
-                <input name="est_ciudad" maxLength={80} autoComplete="address-level2" placeholder="Ej.: La Paz" className={campo} />
+                <input name="est_ciudad" required maxLength={80} autoComplete="address-level2" placeholder="Ej.: Cochabamba" className={campo} />
               </label>
-              <label className={etiqueta}>
-                {adulto ? "Universidad, trabajo o institución" : "Colegio"} {opcional}
-                <input name="est_colegio" maxLength={120} className={campo} />
-              </label>
-              <label className={etiqueta}>
-                {adulto ? "Carrera u ocupación" : "Curso"} {opcional}
-                <input name="est_curso" maxLength={60} placeholder={adulto ? "" : "Ej.: 5to de primaria"} className={campo} />
-              </label>
+              {adulto ? (
+                <>
+                  <label className={etiqueta}>
+                    Universidad, trabajo o institución
+                    <input name="est_colegio" required maxLength={120} className={campo} />
+                  </label>
+                  <label className={etiqueta}>
+                    Carrera u ocupación
+                    <input name="est_curso" required maxLength={60} className={campo} />
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className={etiqueta}>
+                    Colegio
+                    {colegios.length ? (
+                      <select name="colegio_opcion" required value={colegio} onChange={(e) => setColegio(e.target.value)} className={campo}>
+                        <option value="" disabled>
+                          Elige su colegio…
+                        </option>
+                        {colegios.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                        <option value={OTRO_COLEGIO}>Otro colegio</option>
+                      </select>
+                    ) : (
+                      <input type="hidden" name="colegio_opcion" value={OTRO_COLEGIO} />
+                    )}
+                    {(otroColegio || !colegios.length) && (
+                      <input name="est_colegio" required maxLength={120} placeholder="Nombre del colegio" className={campo} />
+                    )}
+                    {!otroColegio && colegios.length > 0 && <input type="hidden" name="est_colegio" value={colegio} />}
+                  </label>
+                  <label className={etiqueta}>
+                    Curso
+                    <select name="est_curso" required value={curso} onChange={(e) => setCurso(e.target.value)} className={campo}>
+                      <option value="" disabled>
+                        Elige el curso…
+                      </option>
+                      {CURSOS.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
             </div>
           </fieldset>
 
           <fieldset className={seccion}>
             <legend className="sr-only">Contacto</legend>
             <p className={tituloSeccion}>{adulto ? "3. Tus datos de contacto" : "3. Mamá, papá o tutor"}</p>
-            <p className="mt-1 text-sm text-gris">Te escribiremos por WhatsApp para confirmar la inscripción y avisarte de las clases.</p>
+            <p className="mt-1 text-sm text-gris">Te escribiremos por WhatsApp y por correo para confirmar la inscripción.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {!adulto && (
                 <>
@@ -131,7 +179,7 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
                       <option value="" disabled>
                         Elige…
                       </option>
-                      {["Mamá", "Papá", "Tutor(a)", "Abuelo(a)", "Tío(a)", "Hermano(a)", "Otro"].map((p) => (
+                      {PARENTESCOS.map((p) => (
                         <option key={p}>{p}</option>
                       ))}
                     </select>
@@ -143,67 +191,61 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
                 <input name="tut_celular" type="tel" required maxLength={30} autoComplete="tel" placeholder="Ej.: 70012345" className={campo} />
               </label>
               <label className={etiqueta}>
-                Correo {opcional}
-                <input name="tut_correo" type="email" maxLength={200} autoComplete="email" className={campo} />
+                Correo
+                <input name="tut_correo" type="email" required maxLength={200} autoComplete="email" className={campo} />
               </label>
             </div>
           </fieldset>
 
           {modalidad === "presencial" ? (
             <fieldset className={seccion}>
-              <legend className="sr-only">Programa</legend>
-              <p className={tituloSeccion}>4. Programa y horario</p>
-              {grupos.length ? (
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <label className={etiqueta}>
-                    Programa
-                    <select name="programa" required value={programa} onChange={(e) => setPrograma(e.target.value)} className={campo}>
-                      <option value="" disabled>
-                        Elige…
-                      </option>
-                      {programas.map((p) => (
-                        <option key={p}>{p}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className={etiqueta}>
-                    Horario que prefieres
-                    <select name="grupo_preferido_id" required disabled={!programa} defaultValue="" key={programa} className={campo}>
-                      <option value="" disabled>
-                        {programa ? "Elige…" : "Primero elige el programa"}
-                      </option>
-                      {horarios.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.texto}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+              <legend className="sr-only">Horario</legend>
+              <p className={tituloSeccion}>4. Horario en su colegio</p>
+              {!colegio || !curso ? (
+                <p className="mt-2 text-sm text-gris">Elige primero el colegio y el curso: aquí aparecerán los horarios de su grupo.</p>
+              ) : otroColegio ? (
+                <p className="mt-3 rounded-2xl bg-cielo px-4 py-3 text-sm text-noche">
+                  Por ahora las clases presenciales son en {colegios.length ? colegios.join(", ") : "los colegios con los que trabajamos"}. Envía la inscripción y te
+                  escribiremos cuando abramos un grupo cerca de ti.
+                </p>
+              ) : horarios.length ? (
+                <div className="mt-4 grid gap-3">
+                  <p className="text-sm text-gris">
+                    Grupos de <strong className="text-noche">{colegio}</strong> para {nivel ? NIVELES[nivel] : curso}:
+                  </p>
+                  {horarios.map((g, i) => (
+                    <label key={g.id} className="flex cursor-pointer items-center gap-3 rounded-2xl p-4 ring-1 ring-linea transition has-[:checked]:bg-cielo has-[:checked]:ring-2 has-[:checked]:ring-verde">
+                      <input type="radio" name="grupo_preferido_id" value={g.id} required defaultChecked={horarios.length === 1 && i === 0} className="size-4 accent-noche" />
+                      <span className="text-sm font-semibold text-noche">{g.texto}</span>
+                    </label>
+                  ))}
                 </div>
               ) : (
-                <>
-                  <p className="mt-2 rounded-xl bg-fondo px-4 py-3 text-sm text-gris">
-                    Ahora no hay grupos con inscripciones abiertas. Déjanos tus datos y te escribiremos cuando se abra uno.
-                  </p>
-                  <label className={`${etiqueta} mt-4`}>
-                    ¿Qué te gustaría aprender?
-                    <input name="programa" required maxLength={120} placeholder="Ej.: Cohetería, astronomía…" className={campo} />
-                  </label>
-                </>
+                <p className="mt-3 rounded-2xl bg-cielo px-4 py-3 text-sm text-noche">
+                  Todavía no hay un grupo de {colegio} para {nivel ? NIVELES[nivel] : "su curso"}. Envía la inscripción y quedará en la lista de espera: te
+                  avisaremos apenas se abra.
+                </p>
               )}
-              <label className={`${etiqueta} mt-4`}>
-                Salud: alergias o cuidados que debamos saber {opcional}
-                <textarea name="salud" rows={2} maxLength={500} className={campo} />
+              <label className={`${etiqueta} mt-5`}>
+                Salud: alergias o cuidados que debamos saber
+                <textarea name="salud" required rows={2} maxLength={500} placeholder="Si no tiene ninguno, escribe «Ninguno»" className={campo} />
               </label>
-              <label className="mt-4 flex items-start gap-2.5 text-sm text-noche">
-                <input type="checkbox" name="autoriza_fotos" className="mt-0.5 size-4 accent-noche" />
-                <span>Autorizo que ASTRA publique fotos o videos de las clases donde aparezca el estudiante.</span>
-              </label>
+              <fieldset className="mt-5">
+                <legend className="text-sm font-medium text-noche">¿Autoriza que ASTRA publique fotos o videos de las clases donde aparezca el estudiante?</legend>
+                <div className="mt-2 flex gap-2">
+                  {(["si", "no"] as const).map((v) => (
+                    <label key={v} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-noche ring-1 ring-linea has-[:checked]:bg-noche has-[:checked]:text-white">
+                      <input type="radio" name="autoriza_fotos" value={v} required className="sr-only" />
+                      {v === "si" ? "Sí, autorizo" : "No"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </fieldset>
           ) : (
             <fieldset className={seccion}>
-              <legend className="sr-only">Cuenta de Nexus</legend>
-              <p className={tituloSeccion}>4. Cuenta para entrar a Nexus</p>
+              <legend className="sr-only">Cuenta de ASTRA Academy</legend>
+              <p className={tituloSeccion}>4. Cuenta para entrar a ASTRA Academy</p>
               {conSesion ? (
                 <p className="mt-2 text-sm text-gris">
                   Ya entraste con <strong className="text-noche">{correoSesion}</strong>: los cursos quedarán en esa cuenta.
@@ -227,10 +269,12 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
             <legend className="sr-only">Para terminar</legend>
             <p className={tituloSeccion}>5. Para terminar</p>
             <label className={`${etiqueta} mt-4 sm:max-w-sm`}>
-              ¿Cómo nos conociste? {opcional}
-              <select name="como_nos_conocio" defaultValue="" className={campo}>
-                <option value="">—</option>
-                {["Facebook", "Instagram", "TikTok", "WhatsApp", "En el colegio", "Un amigo o familiar", "Un evento de ASTRA", "Otro"].map((o) => (
+              ¿Cómo nos conociste?
+              <select name="como_nos_conocio" required defaultValue="" className={campo}>
+                <option value="" disabled>
+                  Elige…
+                </option>
+                {COMO_NOS_CONOCIO.map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
@@ -245,7 +289,7 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
             <button
               type="submit"
               disabled={enviando}
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-rojo px-6 text-base font-bold text-white transition hover:bg-[#9a352f] disabled:opacity-60 sm:w-auto"
+              className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-noche px-6 text-base font-bold text-white transition hover:bg-noche-suave disabled:opacity-60 sm:w-auto"
             >
               {enviando ? "Enviando…" : modalidad === "presencial" ? "Enviar inscripción" : "Crear cuenta e inscribirme"}
             </button>

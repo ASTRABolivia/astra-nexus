@@ -12,7 +12,7 @@ export default function Recuperar() {
     <PantallaCuenta
       titulo="¿Olvidaste tu contraseña?"
       subtitulo="Te enviamos un enlace para crear una nueva"
-      pie={<Link href="/entrar" className="font-semibold text-dorado hover:underline">Volver a entrar</Link>}
+      pie={<Link href="/entrar" className="font-semibold text-verde hover:underline">Volver a entrar</Link>}
     >
       <Formulario accion={recuperarClave} className="flex flex-col gap-4">
         <label className={etiqueta}>

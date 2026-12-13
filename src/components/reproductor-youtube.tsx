@@ -30,7 +30,7 @@ function cargarApi(): Promise<YT> {
 }
 
 /**
- * Video de la lección dentro de Nexus (YouTube "No listado", sin videos sugeridos de otros canales).
+ * Video de la lección dentro de ASTRA Academy (YouTube "No listado", sin videos sugeridos de otros canales).
  * Al terminar el video, si el estudiante está inscrito, la lección se marca sola como completada.
  * Etapa 2: este componente se cambia por el reproductor de Bunny, sin tocar lo demás.
  */

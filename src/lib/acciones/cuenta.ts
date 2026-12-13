@@ -67,9 +67,9 @@ export async function recuperarClave(_: Estado, fd: FormData): Promise<Estado> {
   const enlace = `${urlSitio()}/auth/confirmar?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery&siguiente=${encodeURIComponent("/cuenta/contrasena")}`;
   const enviado = await enviarCorreo({
     para: email,
-    asunto: "Crea tu nueva contraseña de ASTRA Nexus",
+    asunto: "Crea tu nueva contraseña de ASTRA Academy",
     nombre: (data.user?.user_metadata?.nombre as string | undefined) ?? "",
-    parrafos: ["Pediste crear una contraseña nueva para tu cuenta de ASTRA Nexus.", "Pulsa el botón y escribe la contraseña que quieras usar."],
+    parrafos: ["Pediste crear una contraseña nueva para tu cuenta de ASTRA Academy.", "Pulsa el botón y escribe la contraseña que quieras usar."],
     boton: { texto: "Crear mi contraseña nueva", url: enlace },
     nota: "El enlace sirve una sola vez y vence en una hora. Si no lo pediste, ignora este correo: tu contraseña sigue igual.",
   });

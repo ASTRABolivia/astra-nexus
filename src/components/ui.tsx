@@ -8,7 +8,7 @@ export const etiqueta = "block text-sm font-medium text-noche";
 export const botonPrincipal =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-noche px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-noche-suave";
 export const botonDorado =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-dorado px-5 py-2.5 text-sm font-bold text-noche transition hover:bg-white";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-verde px-5 py-2.5 text-sm font-bold text-noche transition hover:bg-white";
 export const botonRojo =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-rojo px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#9a352f]";
 export const botonSecundario =
@@ -20,7 +20,7 @@ export function Tarjeta({ children, className = "" }: { children: ReactNode; cla
 
 export function Pastilla({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex rounded-full bg-noche px-3.5 py-1 text-xs font-medium text-dorado ${className}`}>
+    <span className={`inline-flex rounded-full bg-noche px-3.5 py-1 text-xs font-medium text-verde ${className}`}>
       {children}
     </span>
   );
@@ -48,7 +48,7 @@ export function Barra({ valor, oscuro = false }: { valor: number; oscuro?: boole
   return (
     <div className="flex items-center gap-2.5">
       <div className={`h-2 w-full overflow-hidden rounded-full ${oscuro ? "bg-white/15" : "bg-[#eceef4]"}`}>
-        <div className={`h-full rounded-full ${oscuro ? "bg-dorado" : "bg-noche"}`} style={{ width: `${Math.min(100, valor)}%` }} />
+        <div className={`h-full rounded-full ${oscuro ? "bg-verde" : "bg-noche"}`} style={{ width: `${Math.min(100, valor)}%` }} />
       </div>
       <span className={`w-10 text-right text-xs font-semibold tabular-nums ${oscuro ? "text-white" : "text-noche"}`}>{valor}%</span>
     </div>
@@ -64,7 +64,7 @@ export function Estrellas({ className = "" }: { className?: string }) {
           <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />
         ))}
       </g>
-      <g fill="#f6d18b">
+      <g fill="#e0484f">
         <path d="M300 90 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" />
         <path d="M1180 240 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" />
       </g>

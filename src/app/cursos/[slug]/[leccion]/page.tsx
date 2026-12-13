@@ -133,7 +133,7 @@ export default async function Aula({ params }: Props) {
             {inscrito && (
               <div className="mt-3">
                 <Barra valor={avance} oscuro />
-                <p className="mt-1.5 text-xs text-dorado">{hechas.size} de {total} lecciones completadas</p>
+                <p className="mt-1.5 text-xs text-verde">{hechas.size} de {total} lecciones completadas</p>
               </div>
             )}
           </div>
@@ -148,7 +148,7 @@ export default async function Aula({ params }: Props) {
                     const accesible = inscrito || l.vista_previa || docente;
                     const contenido = (
                       <>
-                        <span className={`grid size-5.5 shrink-0 place-items-center rounded-full text-[11px] font-extrabold ${ok ? "bg-noche text-dorado" : actual ? "ring-2 ring-rojo" : "ring-2 ring-linea"}`}>
+                        <span className={`grid size-5.5 shrink-0 place-items-center rounded-full text-[11px] font-extrabold ${ok ? "bg-noche text-verde" : actual ? "ring-2 ring-rojo" : "ring-2 ring-linea"}`}>
                           {ok ? "✓" : ""}
                         </span>
                         <span className="min-w-0 flex-1">{l.titulo}</span>

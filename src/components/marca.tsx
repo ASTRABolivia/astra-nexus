@@ -1,20 +1,17 @@
 import Image from "next/image";
-import logo from "../../public/logo-astra.png";
+import isotipo from "../../public/academy-isotipo.png";
+import isotipoClaro from "../../public/academy-isotipo-claro.png";
 
-/** Logo de ASTRA con la etiqueta "Nexus". */
+/** Isotipo de ASTRA Academy con su nombre: "ASTRA Academy · by ASTRA Bolivia". `claro` = sobre fondo oscuro. */
 export function Marca({ claro = false }: { claro?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <Image src={logo} alt="ASTRA Bolivia" priority className="size-11" />
+    <div className="flex items-center gap-2.5">
+      <Image src={claro ? isotipoClaro : isotipo} alt="" priority className="h-12 w-auto" />
       <div className="leading-none">
-        <p className={`titulo-astra text-base ${claro ? "!text-white" : ""}`}>ASTRA Bolivia</p>
-        <span
-          className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-            claro ? "bg-white text-noche" : "bg-noche text-dorado"
-          }`}
-        >
-          Nexus
-        </span>
+        <p className={`titulo-astra text-[17px] ${claro ? "!text-white" : ""}`}>
+          ASTRA <span className={claro ? "text-verde" : "text-verde-oscuro"}>Academy</span>
+        </p>
+        <p className={`mt-1 text-[11px] font-medium ${claro ? "text-claro" : "text-gris"}`}>by ASTRA Bolivia</p>
       </div>
     </div>
   );

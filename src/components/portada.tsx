@@ -26,7 +26,7 @@ export function Portada({ curso, className = "h-40" }: { curso: { titulo: string
       />
       {semilla % 2 === 0 && (
         <div
-          className="absolute rounded-[50%] border-2 border-dorado"
+          className="absolute rounded-[50%] border-2 border-verde"
           style={{ width: tam * 2, height: tam * 0.45, right: `calc(${4 + (semilla % 4) * 5}% - ${tam / 2}px)`, top: `calc(${10 + (semilla % 3) * 10}% + ${tam * 0.28}px)`, transform: "rotate(-16deg)" }}
         />
       )}

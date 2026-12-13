@@ -36,7 +36,7 @@ export function Mensaje({ estado }: { estado: Estado }) {
 
 const ESTILOS = {
   primario: "bg-noche text-white hover:bg-noche-suave",
-  dorado: "bg-dorado text-noche hover:bg-[#f2c26a]",
+  dorado: "bg-verde text-noche hover:bg-[#5cc2ab]",
   rojo: "bg-rojo text-white hover:bg-[#9a352f]",
   secundario: "bg-white text-noche ring-1 ring-linea hover:bg-fondo",
   peligro: "bg-white text-rojo ring-1 ring-[#ecc7c3] hover:bg-[#f7e3e1]",
