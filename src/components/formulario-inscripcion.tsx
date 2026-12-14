@@ -284,6 +284,7 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
                         ["Cursos", cursosDelGrupo(g)],
                         ["Edades", textoEdades(g)],
                         ["Empieza", g.inicio ? new Date(`${g.inicio}T12:00:00`).toLocaleDateString("es-BO", { day: "numeric", month: "long" }) : ""],
+                        ["Termina", g.fin ? new Date(`${g.fin}T12:00:00`).toLocaleDateString("es-BO", { day: "numeric", month: "long" }) : ""],
                       ].filter(([, v]) => v);
                       return (
                         <label
@@ -304,10 +305,11 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
                           <span className={`text-[11px] font-bold uppercase tracking-wide ${g.tipo === "taller" ? "text-rojo" : "text-verde-oscuro"}`}>
                             {g.tipo === "taller" ? "Taller" : "Curso modular"}
                           </span>
+                          {/* Taller: su nombre (el que le puso Academy) es el título; debajo, el taller o evento al que pertenece. */}
                           <span className="mt-1 pr-8 text-lg font-bold leading-snug text-noche">
-                            {(g.tipo === "taller" ? g.taller : "") || g.nombre || (g.tipo === "taller" ? "Taller" : "Grupo")}
+                            {g.nombre || (g.tipo === "taller" ? g.taller || "Taller" : "Grupo")}
                           </span>
-                          {g.tipo === "taller" && g.taller && g.nombre && <span className="text-sm font-semibold text-gris">{g.nombre}</span>}
+                          {g.tipo === "taller" && g.taller && g.nombre && g.taller !== g.nombre && <span className="text-sm font-semibold text-gris">{g.taller}</span>}
                           <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1 text-sm">
                             {filas.map(([k, v]) => (
                               <div key={k} className="contents">

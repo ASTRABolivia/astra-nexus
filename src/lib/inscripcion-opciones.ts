@@ -55,6 +55,7 @@ export type GrupoOpcion = {
   edad_min: number | null;
   edad_max: number | null;
   inicio: string | null;
+  fin: string | null;
 };
 
 /** ["3° de primaria", "4° de primaria", "5° de primaria"] → "3° a 5° de primaria" */

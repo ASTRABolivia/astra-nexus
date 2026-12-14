@@ -9,19 +9,21 @@ export async function gruposAbiertos(): Promise<GrupoAbierto[]> {
   const admin = crearClienteAdmin();
   const { data, error } = await admin
     .from("ac_grupos")
-    .select("id, tipo, programa, colegio, nivel, cursos, para_todos, nombre, sede, dias, horario, edad_min, edad_max, inicio, iniciativa:iniciativas(nombre)")
+    .select("id, tipo, programa, colegio, nivel, cursos, para_todos, nombre, sede, dias, horario, edad_min, edad_max, inicio, fin, iniciativa:iniciativas(nombre, evento:eventos(titulo))")
     .eq("abierto", true)
+    // Los grupos que ya terminaron no se ofrecen (fecha de Bolivia).
+    .or(`fin.is.null,fin.gte.${new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10)}`)
     .order("colegio")
     .order("programa")
     .order("inicio", { ascending: true, nullsFirst: false });
   if (error) console.error("[inscripcion] No se pudieron leer los grupos abiertos:", error.message);
-  return ((data ?? []) as unknown as (Omit<GrupoAbierto, "taller"> & { iniciativa: { nombre: string } | null })[]).map(({ iniciativa, ...g }) => ({
+  return ((data ?? []) as unknown as (Omit<GrupoAbierto, "taller"> & { iniciativa: { nombre: string; evento: { titulo: string } | null } | null })[]).map(({ iniciativa, ...g }) => ({
     ...g,
     tipo: g.tipo === "taller" ? "taller" : "modular",
     cursos: g.cursos ?? [],
     para_todos: !!g.para_todos,
     colegio: g.colegio.trim(),
-    taller: g.tipo === "taller" ? (iniciativa?.nombre ?? (g.programa !== "ASTRA Academy" ? g.programa : "")) : "",
+    taller: g.tipo === "taller" ? (iniciativa?.evento?.titulo ?? iniciativa?.nombre ?? (g.programa !== "ASTRA Academy" ? g.programa : "")) : "",
   }));
 }
 
