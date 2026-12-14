@@ -6,8 +6,8 @@ import { enviarCorreo } from "../correo";
 import { obtenerSesion } from "../sesion";
 import { urlGerencia, urlSitio } from "../sitio";
 import { crearCliente, crearClienteAdmin } from "../supabase/server";
-import { textoGrupoCompleto } from "../inscripcion";
-import { ASTRA_HOUSE, COMO_NOS_CONOCIO, CURSOS, OTRO_COLEGIO, PARENTESCOS, esAstraHouse, nivelDeCurso } from "../inscripcion-opciones";
+import { gruposAbiertos, textoGrupoCompleto } from "../inscripcion";
+import { COMO_NOS_CONOCIO, CURSOS, OTRO_COLEGIO, PARENTESCOS, edadAceptada, edadDe, gruposPara, type Oferta } from "../inscripcion-opciones";
 
 export type EstadoInscripcion = { error?: string };
 
@@ -61,6 +61,7 @@ export async function inscribir(_: EstadoInscripcion, fd: FormData): Promise<Est
 
   const admin = crearClienteAdmin();
   let programa = "";
+  let oferta: Oferta | "" = "";
   let grupoPreferido: string | null = null;
   let nxEstudiante: string | null = null;
   let cuentaNueva: { email: string; password: string } | null = null;
@@ -74,21 +75,20 @@ export async function inscribir(_: EstadoInscripcion, fd: FormData): Promise<Est
     if (fotos !== "si" && fotos !== "no") return { error: "Responde si autorizas las fotos y videos." };
     autorizaFotos = fotos === "si";
     programa = "ASTRA Academy";
+    oferta = texto(fd, "oferta") === "taller" ? "taller" : texto(fd, "oferta") === "modular" ? "modular" : "";
+    if (!oferta) return { error: "Elige si quieres un curso modular o un taller." };
     grupoPreferido = texto(fd, "grupo_preferido_id", 40) || null;
     const esOtro = texto(fd, "colegio_opcion") === OTRO_COLEGIO;
+    // Los grupos que se le ofrecen (su colegio, curso y edad; ASTRA House si es "Otro colegio"), igual que en el formulario.
+    const posibles = gruposPara(await gruposAbiertos(), oferta, f.est_colegio, esOtro, f.est_curso).filter((g) =>
+      edadAceptada(g, edadDe(f.est_fecha_nacimiento)),
+    );
     if (grupoPreferido) {
-      // El horario elegido debe ser del colegio y nivel del estudiante, y seguir abierto.
-      const { data: g } = await admin.from("ac_grupos").select("id, programa, colegio, nivel").eq("id", grupoPreferido).eq("abierto", true).maybeSingle();
-      // Colegio con ASTRA: un grupo de su colegio. "Otro colegio": un grupo de ASTRA House.
-      const sedeOk = esOtro ? esAstraHouse(g?.colegio ?? "") : g?.colegio.trim().toLowerCase() === f.est_colegio.toLowerCase();
-      if (!g || !sedeOk || (g.nivel && g.nivel !== nivelDeCurso(f.est_curso))) {
-        return { error: "Ese horario ya no está disponible para su colegio y curso. Elige otro." };
-      }
-      programa = (g.programa as string) || programa;
-    } else {
-      // Si hay horarios para su nivel (en su colegio o, si es "Otro colegio", en ASTRA House), hay que elegir uno.
-      const { data: hay } = await admin.from("ac_grupos").select("id, nivel").eq("abierto", true).ilike("colegio", esOtro ? ASTRA_HOUSE : f.est_colegio);
-      if ((hay ?? []).some((x) => !x.nivel || x.nivel === nivelDeCurso(f.est_curso))) return { error: "Elige el horario de su grupo." };
+      const g = posibles.find((x) => x.id === grupoPreferido);
+      if (!g) return { error: "Ese horario ya no está disponible para su colegio, curso y edad. Elige otro." };
+      programa = g.programa || programa;
+    } else if (posibles.length) {
+      return { error: oferta === "taller" ? "Elige el taller." : "Elige el horario de su grupo." };
     }
   } else {
     programa = "Cursos en línea";
@@ -142,6 +142,7 @@ export async function inscribir(_: EstadoInscripcion, fd: FormData): Promise<Est
         est_correo: cuentaNueva?.email ?? "",
         es_adulto: esAdulto,
         modalidad,
+        ...(oferta ? { oferta } : {}),
         programa,
         grupo_preferido_id: grupoPreferido,
         salud,
@@ -159,7 +160,7 @@ export async function inscribir(_: EstadoInscripcion, fd: FormData): Promise<Est
       await fetch(`${urlGerencia()}/api/respaldo`, { method: "POST" }).catch(() => undefined);
       // Aviso por correo a quien inscribió.
       {
-        const { data: r } = await admin.from("ac_inscripciones").select("estado, grupo:ac_grupos!ac_inscripciones_grupo_id_fkey(colegio, nivel, nombre, dias, horario, sede, edad_min, edad_max)").eq("id", id!).maybeSingle();
+        const { data: r } = await admin.from("ac_inscripciones").select("estado, grupo:ac_grupos!ac_inscripciones_grupo_id_fkey(tipo, cursos, colegio, nivel, nombre, dias, horario, sede, edad_min, edad_max)").eq("id", id!).maybeSingle();
         const grupo = r?.grupo as unknown as Parameters<typeof textoGrupoCompleto>[0] | null;
         const quien = esAdulto ? "Tu inscripción" : `La inscripción de ${f.est_nombres}`;
         await enviarCorreo({
@@ -170,7 +171,7 @@ export async function inscribir(_: EstadoInscripcion, fd: FormData): Promise<Est
             modalidad === "presencial"
               ? [
                   `${quien} a ASTRA Academy llegó bien.`,
-                  grupo ? `Por ahora quedó en el grupo: ${textoGrupoCompleto(grupo)}. El equipo de ASTRA Academy te confirmará por WhatsApp.` : "En cuanto se abra un grupo para su edad y horario, el equipo de ASTRA Academy te escribirá por WhatsApp.",
+                  grupo ? `Por ahora quedó en el grupo: ${textoGrupoCompleto(grupo)}. El equipo de ASTRA Academy te confirmará por WhatsApp.` : oferta === "taller" ? "En cuanto se abra un taller para su curso y edad, el equipo de ASTRA Academy te escribirá por WhatsApp." : "En cuanto se abra un grupo para su edad y horario, el equipo de ASTRA Academy te escribirá por WhatsApp.",
                 ]
               : ["La cuenta para los cursos en línea de ASTRA Academy ya está lista.", "Entra cuando quieras y elige tu primer curso: todos son gratis por ahora."],
           boton: modalidad === "virtual" ? { texto: "Ir a ASTRA Academy", url: urlSitio() } : undefined,

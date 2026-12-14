@@ -16,7 +16,7 @@ export default async function InscripcionLista({ params }: Props) {
   const admin = crearClienteAdmin();
   const { data } = await admin
     .from("ac_inscripciones")
-    .select("modalidad, estado, est_nombres, programa, es_adulto, grupo:ac_grupos!ac_inscripciones_grupo_id_fkey(colegio, nivel, nombre, dias, horario, sede, edad_min, edad_max)")
+    .select("modalidad, estado, est_nombres, programa, es_adulto, grupo:ac_grupos!ac_inscripciones_grupo_id_fkey(tipo, cursos, colegio, nivel, nombre, dias, horario, sede, edad_min, edad_max)")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { FormularioInscripcion } from "@/components/formulario-inscripcion";
 import Image from "next/image";
 import isotipo from "../../../public/academy-isotipo.png";
-import { gruposAbiertos, textoGrupo } from "@/lib/inscripcion";
+import { gruposAbiertos } from "@/lib/inscripcion";
 import { obtenerSesion } from "@/lib/sesion";
 
 export const metadata: Metadata = {
   title: "Inscripciones",
-  description: "Inscríbete a las clases presenciales de ASTRA Academy o a los cursos virtuales de ASTRA Academy.",
+  description: "Inscríbete a los cursos modulares y talleres presenciales de ASTRA Academy o a sus cursos virtuales.",
   alternates: { canonical: "inscripcion" },
 };
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export default async function Inscripcion() {
             <span className="inline-flex rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-verde-oscuro ring-1 ring-linea">Inscripciones abiertas</span>
             <h1 className="titulo-astra mt-4 text-4xl sm:text-5xl">Inscríbete</h1>
             <p className="mt-3 max-w-xl text-lg leading-relaxed text-gris">
-              Elige clases presenciales en tu colegio o cursos virtuales a tu ritmo. Te toma menos de tres minutos.
+              Elige un curso modular o un taller presencial, o cursos virtuales a tu ritmo. Te toma menos de tres minutos.
             </p>
           </div>
           <Image src={isotipo} alt="" priority className="hidden h-auto w-32 shrink-0 sm:block" />
@@ -31,7 +31,7 @@ export default async function Inscripcion() {
       </section>
       <div className="mx-auto max-w-3xl px-4 pb-4 sm:px-8">
         <FormularioInscripcion
-          grupos={grupos.map((g) => ({ id: g.id, colegio: g.colegio.trim(), nivel: g.nivel, texto: textoGrupo(g) }))}
+          grupos={grupos}
           conSesion={!!user}
           correoSesion={user?.email ?? ""}
         />
