@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { inscribir, type EstadoInscripcion } from "@/lib/acciones/inscripcion";
-import { COMO_NOS_CONOCIO, CURSOS, NIVELES, OTRO_COLEGIO, PARENTESCOS, nivelDeCurso } from "@/lib/inscripcion-opciones";
+import { ASTRA_HOUSE, COMO_NOS_CONOCIO, CURSOS, NIVELES, OTRO_COLEGIO, PARENTESCOS, esAstraHouse, nivelDeCurso } from "@/lib/inscripcion-opciones";
 import { Mensaje } from "./formulario";
 import { campo, etiqueta } from "./ui";
 
@@ -26,10 +26,12 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
 
   // Lo presencial es solo para estudiantes de colegio: "yo (adulto)" queda para los cursos virtuales.
   const adulto = modalidad === "virtual" && quien === "yo";
-  const colegios = [...new Set(grupos.map((g) => g.colegio).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  // ASTRA House no se elige como colegio: es a donde van quienes eligen "Otro colegio".
+  const colegios = [...new Set(grupos.map((g) => g.colegio).filter((c) => c && !esAstraHouse(c)))].sort((a, b) => a.localeCompare(b, "es"));
   const nivel = nivelDeCurso(curso);
-  const horarios = grupos.filter((g) => g.colegio === colegio && (!g.nivel || g.nivel === nivel));
   const otroColegio = colegio === OTRO_COLEGIO;
+  const sede = otroColegio ? ASTRA_HOUSE : colegio;
+  const horarios = grupos.filter((g) => (otroColegio ? esAstraHouse(g.colegio) : g.colegio === colegio) && (!g.nivel || g.nivel === nivel));
 
   const tarjeta = (activa: boolean) =>
     `flex cursor-pointer flex-col gap-1 rounded-2xl p-5 text-left ring-2 transition ${
@@ -200,18 +202,19 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
           {modalidad === "presencial" ? (
             <fieldset className={seccion}>
               <legend className="sr-only">Horario</legend>
-              <p className={tituloSeccion}>4. Horario en su colegio</p>
+              <p className={tituloSeccion}>{otroColegio ? "4. Horario en ASTRA House" : "4. Horario en su colegio"}</p>
               {!colegio || !curso ? (
                 <p className="mt-2 text-sm text-gris">Elige primero el colegio y el curso: aquí aparecerán los horarios de su grupo.</p>
-              ) : otroColegio ? (
-                <p className="mt-3 rounded-2xl bg-cielo px-4 py-3 text-sm text-noche">
-                  Por ahora las clases presenciales son en {colegios.length ? colegios.join(", ") : "los colegios con los que trabajamos"}. Envía la inscripción y te
-                  escribiremos cuando abramos un grupo cerca de ti.
-                </p>
               ) : horarios.length ? (
                 <div className="mt-4 grid gap-3">
+                  {otroColegio && (
+                    <p className="rounded-2xl bg-cielo px-4 py-3 text-sm text-noche">
+                      Como su colegio no está entre los que visitamos, las clases son en <strong>ASTRA House</strong>, las oficinas de ASTRA Bolivia, junto
+                      a estudiantes de otros colegios.
+                    </p>
+                  )}
                   <p className="text-sm text-gris">
-                    Grupos de <strong className="text-noche">{colegio}</strong> para {nivel ? NIVELES[nivel] : curso}:
+                    Grupos de <strong className="text-noche">{sede}</strong> para {nivel ? NIVELES[nivel] : curso}:
                   </p>
                   {horarios.map((g, i) => (
                     <label key={g.id} className="flex cursor-pointer items-center gap-3 rounded-2xl p-4 ring-1 ring-linea transition has-[:checked]:bg-cielo has-[:checked]:ring-2 has-[:checked]:ring-verde">
@@ -222,8 +225,8 @@ export function FormularioInscripcion({ grupos, conSesion, correoSesion }: { gru
                 </div>
               ) : (
                 <p className="mt-3 rounded-2xl bg-cielo px-4 py-3 text-sm text-noche">
-                  Todavía no hay un grupo de {colegio} para {nivel ? NIVELES[nivel] : "su curso"}. Envía la inscripción y quedará en la lista de espera: te
-                  avisaremos apenas se abra.
+                  Todavía no hay un grupo {otroColegio ? "en ASTRA House" : `de ${colegio}`} para {nivel ? NIVELES[nivel] : "su curso"}. Envía la inscripción y
+                  quedará en la lista de espera: te avisaremos apenas se abra.
                 </p>
               )}
               <label className={`${etiqueta} mt-5`}>

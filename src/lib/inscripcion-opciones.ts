@@ -26,3 +26,7 @@ export function nivelDeCurso(curso: string): string | null {
 export const PARENTESCOS = ["Mamá", "Papá", "Tutor(a)", "Abuelo(a)", "Tío(a)", "Hermano(a)", "Otro"];
 export const COMO_NOS_CONOCIO = ["Por el colegio", "Facebook", "Instagram", "TikTok", "WhatsApp", "Un amigo o familiar", "Un evento de ASTRA", "Otro"];
 export const OTRO_COLEGIO = "__otro__";
+
+/** Las oficinas de ASTRA Bolivia: ahí estudian quienes vienen de colegios donde ASTRA no da clases. */
+export const ASTRA_HOUSE = "ASTRA House";
+export const esAstraHouse = (colegio: string) => colegio.trim().toLowerCase() === ASTRA_HOUSE.toLowerCase();

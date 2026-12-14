@@ -18,7 +18,7 @@ export async function Encabezado() {
           <Link href="/inscripcion" className={enlace}>Inscripciones</Link>
           {user && <Link href="/mi-aprendizaje" className={enlace}>Mi aprendizaje</Link>}
           {/* El área Academy gestiona los cursos desde el portal interno. */}
-          {equipo?.gestiona && <a href={`${urlGerencia()}/cursos-en-linea`} className={enlace}>Gestionar cursos ↗</a>}
+          {equipo?.gestiona && <a href={`${urlGerencia()}/academy/virtual`} className={enlace}>Gestionar cursos ↗</a>}
         </nav>
         {user ? (
           <div className="flex items-center gap-2">

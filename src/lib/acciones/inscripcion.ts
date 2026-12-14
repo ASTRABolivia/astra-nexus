@@ -7,7 +7,7 @@ import { obtenerSesion } from "../sesion";
 import { urlGerencia, urlSitio } from "../sitio";
 import { crearCliente, crearClienteAdmin } from "../supabase/server";
 import { textoGrupoCompleto } from "../inscripcion";
-import { COMO_NOS_CONOCIO, CURSOS, OTRO_COLEGIO, PARENTESCOS, nivelDeCurso } from "../inscripcion-opciones";
+import { ASTRA_HOUSE, COMO_NOS_CONOCIO, CURSOS, OTRO_COLEGIO, PARENTESCOS, esAstraHouse, nivelDeCurso } from "../inscripcion-opciones";
 
 export type EstadoInscripcion = { error?: string };
 
@@ -79,13 +79,15 @@ export async function inscribir(_: EstadoInscripcion, fd: FormData): Promise<Est
     if (grupoPreferido) {
       // El horario elegido debe ser del colegio y nivel del estudiante, y seguir abierto.
       const { data: g } = await admin.from("ac_grupos").select("id, programa, colegio, nivel").eq("id", grupoPreferido).eq("abierto", true).maybeSingle();
-      if (!g || esOtro || g.colegio.trim().toLowerCase() !== f.est_colegio.toLowerCase() || (g.nivel && g.nivel !== nivelDeCurso(f.est_curso))) {
+      // Colegio con ASTRA: un grupo de su colegio. "Otro colegio": un grupo de ASTRA House.
+      const sedeOk = esOtro ? esAstraHouse(g?.colegio ?? "") : g?.colegio.trim().toLowerCase() === f.est_colegio.toLowerCase();
+      if (!g || !sedeOk || (g.nivel && g.nivel !== nivelDeCurso(f.est_curso))) {
         return { error: "Ese horario ya no está disponible para su colegio y curso. Elige otro." };
       }
       programa = (g.programa as string) || programa;
-    } else if (!esOtro) {
-      // Colegio con convenio: si hay horarios para su nivel, hay que elegir uno.
-      const { data: hay } = await admin.from("ac_grupos").select("id, nivel").eq("abierto", true).ilike("colegio", f.est_colegio);
+    } else {
+      // Si hay horarios para su nivel (en su colegio o, si es "Otro colegio", en ASTRA House), hay que elegir uno.
+      const { data: hay } = await admin.from("ac_grupos").select("id, nivel").eq("abierto", true).ilike("colegio", esOtro ? ASTRA_HOUSE : f.est_colegio);
       if ((hay ?? []).some((x) => !x.nivel || x.nivel === nivelDeCurso(f.est_curso))) return { error: "Elige el horario de su grupo." };
     }
   } else {
