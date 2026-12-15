@@ -3,7 +3,7 @@ import { Marca } from "./marca";
 
 export function Pie() {
   return (
-    <footer className="mt-20 bg-noche px-4 py-10 text-claro sm:px-8">
+    <footer className="mt-20 border-t border-white/10 bg-[#070b18] px-4 py-10 text-claro sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-6">
         <div>
           <Marca claro />
