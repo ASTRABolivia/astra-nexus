@@ -8,7 +8,7 @@ export async function Encabezado() {
   const corto = nombre.split(" ")[0];
   const enlace = "rounded-full px-3.5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white";
   return (
-    <header className="sticky top-0 z-20 border-b border-white/10 bg-[#070b18]/95 px-4 backdrop-blur sm:px-8">
+    <header className="border-b border-white/10 bg-[#070b18]/95 px-4 backdrop-blur sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
         <Link href="/" aria-label="ASTRA Academy, inicio">
           <Marca claro />

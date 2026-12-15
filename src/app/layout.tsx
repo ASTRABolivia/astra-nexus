@@ -3,6 +3,7 @@ import "@fontsource-variable/outfit";
 import "./globals.css";
 import { Encabezado } from "@/components/encabezado";
 import { Pie } from "@/components/pie";
+import { BarraAstra } from "@/components/barra-astra";
 
 // Dirección pública (para Google y para compartir en redes): astrabolivia.org/academy.
 const sitio = (process.env.URL_SITIO ?? "https://astrabolivia.org/academy").replace(/\/$/, "");
@@ -30,7 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es">
       <body className="flex min-h-screen flex-col bg-fondo font-sans text-tinta">
-        <Encabezado />
+        {/* ASTRA Bolivia arriba y Academy debajo: las dos quedan fijas al bajar. */}
+        <div className="sticky top-0 z-20">
+          <BarraAstra />
+          <Encabezado />
+        </div>
         <div className="flex-1">{children}</div>
         <Pie />
       </body>

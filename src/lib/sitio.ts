@@ -9,3 +9,8 @@ export function urlGerencia() {
   const porDefecto = process.env.NODE_ENV === "development" ? "http://localhost:3000/gerencia" : "https://astrabolivia.org/gerencia";
   return (process.env.URL_GERENCIA ?? porDefecto).replace(/\/$/, "");
 }
+
+/** Web principal de ASTRA Bolivia (barra superior de ASTRA Bolivia). */
+export function urlWeb() {
+  return (process.env.URL_WEB ?? "https://astrabolivia.org").replace(/\/$/, "");
+}

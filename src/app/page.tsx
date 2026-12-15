@@ -211,7 +211,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
       </section>
 
       {/* ESTRUCTURA: Academy y sus dos caminos */}
-      <section id="caminos" className="scroll-mt-24 bg-white py-20 lg:py-24">
+      <section id="caminos" className="scroll-mt-36 bg-white py-20 lg:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-extrabold tracking-tight text-noche sm:text-4xl">Dos caminos, un mismo destino</h2>
@@ -252,7 +252,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
       </section>
 
       {/* CAMINO 1: PRESENCIAL */}
-      <section id="presencial" className="scroll-mt-24 bg-fondo py-20 lg:py-24">
+      <section id="presencial" className="scroll-mt-36 bg-fondo py-20 lg:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -323,7 +323,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
       </section>
 
       {/* CAMINO 2: EN LÍNEA (catálogo) */}
-      <section id="cursos" className="scroll-mt-24 bg-white py-20 lg:py-24">
+      <section id="cursos" className="scroll-mt-36 bg-white py-20 lg:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
