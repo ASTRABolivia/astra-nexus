@@ -78,7 +78,8 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
   const cifras = [
     { valor: String(grupos.length), etiqueta: "Horarios presenciales abiertos" },
     { valor: String(colegios.length), etiqueta: colegios.length === 1 ? "Colegio con ASTRA" : "Colegios con ASTRA" },
-    { valor: String(enLinea), etiqueta: enLinea === 1 ? "Curso en línea" : "Cursos en línea" },
+    // Sin cursos publicados todavía: "Pronto" en vez de un 0.
+    { valor: enLinea ? String(enLinea) : "Pronto", etiqueta: enLinea === 1 ? "Curso en línea" : "Cursos en línea" },
     { valor: "Gratis", etiqueta: "Para empezar en línea" },
   ];
 
